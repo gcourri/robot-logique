@@ -4,110 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Robot logique</title>
-<meta name="claude:search" content="Jeu de logique où l'on programme un petit robot avec des flèches (avancer, tourner à gauche, tourner à droite) et des fonctions F1 et F2 pour l'amener jusqu'au drapeau. Les fonctions peuvent s'appeler elles-mêmes pour créer des boucles. Plateau de cases sableuses sur fond bleu-vert profond, huit niveaux progressifs. Genre puzzle de programmation, proche de Robozzle ou LightBot.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Jeu de logique minimaliste en noir et blanc : on programme un robot avec des flèches, des fonctions F1 à F3 et des conditions de couleur (rouge, bleu) pour ramasser tous les points du plateau. Les niveaux introduisent la boucle, le tant que, le si, les boucles imbriquées puis la récursivité. Genre puzzle de programmation, proche de Robozzle.">
 <style>
-:root{color-scheme:dark;--bg:#0d3b45;--deep:#082a32;--panel:#0f4652;--ink:#f6f1e7;--mute:#b9d3cf;--tile:#f6d68a;--side:#b88a3a;--coral:#ff6b5b;--coral2:#ffb3a8;--line:#1d5e6b}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#333);--red:#e5484d;--blue:#2f6fed}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.05;margin:0}
-.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{padding-bottom:8px}
-header h1{font-size:clamp(32px,5vw,48px)}
-header p{margin:8px 0 0;color:var(--mute);max-width:60ch}
-.game .wrap{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.game .wrap{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}}
-.stage{position:relative;background:var(--deep);border-radius:22px;padding:18px 18px 10px}
-.lh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
-.lh h2{font-size:clamp(24px,3vw,32px)}
-.lh span{color:var(--coral);font-family:Fredoka,sans-serif;font-size:18px}
-#hint{margin:6px 0 0;color:var(--mute)}
-#board{display:block;width:100%;height:auto;max-height:58vh;margin:14px auto 0}
-.side{fill:var(--side)}
-.tile{fill:var(--tile)}
-.tile.g{fill:#ffe9b8;stroke:var(--coral);stroke-width:3;stroke-dasharray:7 6}
-.flag line{stroke:#5a3b10;stroke-width:3;stroke-linecap:round}
-.flag path{fill:var(--coral)}
-.flag.up{animation:hop .5s ease 3}
-@keyframes hop{50%{transform:translateY(-8px)}}
-#bot,#botr{transition:transform var(--t,.3s) ease}
-#botf{transition:transform .5s ease .25s,opacity .5s ease .25s;transform-box:fill-box;transform-origin:center}
-#botf.fall{transform:scale(.25);opacity:0}
-.shad{fill:#000;opacity:.22}
-.wheel{fill:#2b2b33}
-.body{fill:var(--coral)}
-.bodyl{fill:var(--coral2);opacity:.55}
-.nose{fill:#fff}
-.eye{fill:#1d1d24}
-.panel{background:var(--panel);border-radius:22px;padding:18px;display:grid;gap:18px}
-.panel h3{font-size:18px;margin-bottom:8px}
-.fn{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.fl{font-family:Fredoka,sans-serif;font-size:20px;width:34px;flex:none;color:var(--coral2)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:24px max(16px,4vw) 48px;display:grid;gap:28px}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;justify-content:space-between}
+h1{font-size:20px;font-weight:600;margin:0}
+#lvls{display:flex;flex-wrap:wrap;gap:6px}
+#lvls button{width:40px;height:40px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600}
+#lvls button.done{background:var(--ink);color:var(--bg)}
+#lvls button.on{outline:2px solid var(--ink);outline-offset:3px}
+.game{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.game{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
+.top h2{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;margin:0}
+.tag{display:inline-block;margin-top:8px;font-size:14px;color:var(--mute)}
+#hint{margin:6px 0 0;color:var(--mute);max-width:60ch}
+#board{display:block;width:100%;height:auto;max-height:62vh;margin-top:20px}
+.t{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.t.r{fill:var(--red);stroke:var(--red)}
+.t.b{fill:var(--blue);stroke:var(--blue)}
+.s{fill:var(--ink)}
+.t.r+.s,.t.b+.s{fill:#fff}
+.s.got{opacity:0}
+#bot,#botr{transition:transform var(--d,.25s) ease}
+#bot path{fill:var(--ink);stroke:var(--bg);stroke-width:2;stroke-linejoin:round}
+#botf{transition:opacity .4s .2s}
+#botf.fall{opacity:.15}
+h3{font-size:14px;font-weight:600;margin:0 0 10px;color:var(--mute)}
+.fn{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.fl{width:26px;flex:none;font-weight:600}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.slot{width:46px;height:46px;border-radius:10px;border:2px dashed #4f8c97;background:var(--deep);display:grid;place-items:center;padding:0;font-family:Fredoka,sans-serif;font-size:17px}
-.slot.f{border-style:solid;border-color:var(--tile);background:var(--tile);color:#3a2a0e}
-.slot.sel{box-shadow:0 0 0 3px var(--coral)}
-.slot.hi{background:var(--coral);border-color:var(--coral);color:#fff;transform:scale(1.08)}
-.ic{width:26px;height:26px}
-.ic path{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.pal{display:flex;flex-wrap:wrap;gap:8px}
-.pi{min-height:48px;padding:6px 14px 6px 10px;border-radius:12px;border:0;background:var(--tile);color:#3a2a0e;display:flex;align-items:center;gap:6px;font-weight:800}
-.pi.c{background:var(--coral2);font-family:Fredoka,sans-serif;font-weight:600;font-size:17px;padding-inline:16px}
-.pi:hover{filter:brightness(1.06)}
-.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.b{min-height:46px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:transparent;font-weight:800}
-.b.go{background:var(--coral);border-color:var(--coral);color:#fff}
-.b:disabled{opacity:.45;cursor:default}
-.sp{display:flex;align-items:center;gap:8px;color:var(--mute);margin-left:auto}
-.sp input{accent-color:var(--coral);width:110px}
-#status{margin:0;min-height:1.6em;font-weight:700}
-#status.bad{color:var(--coral2)}
-#status.ok{color:var(--tile)}
-.keys{color:var(--mute);font-size:14px;margin:0}
-#win{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,42,50,.82);border-radius:22px}
-#win[hidden]{display:none}
-#win div{text-align:center;background:var(--tile);color:#3a2a0e;padding:24px 28px;border-radius:20px;max-width:90%}
-#win h2{font-size:40px}
-#win p{margin:8px 0 16px}
-.lv .wrap{display:grid;gap:12px}
-.lv h2{font-size:24px}
-#lvls{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.lb{min-height:56px;text-align:left;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--deep);display:flex;gap:10px;align-items:center}
-.lb b{font-family:Fredoka,sans-serif;font-size:22px;color:var(--coral2);width:22px;flex:none}
-.lb.on{border-color:var(--coral)}
-.lb.done{background:#14535f}
-.lb.done b{color:var(--tile)}
-.lb i{font-style:normal;margin-left:auto;color:var(--tile);font-weight:800}
-.help{background:var(--deep)}
-.help .wrap{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.help h3{font-size:20px;margin-bottom:6px;color:var(--tile)}
-.help p{margin:0;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.slot{width:44px;height:44px;border:1.5px solid var(--line);background:var(--bg);font-size:20px;font-weight:600;padding:0;display:grid;place-items:center}
+.slot.f{border-color:var(--ink)}
+.slot.r{background:var(--red);border-color:var(--red);color:#fff}
+.slot.b{background:var(--blue);border-color:var(--blue);color:#fff}
+.slot.w{box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--ink)}
+.slot.sel{outline:2px dashed var(--ink);outline-offset:3px}
+.slot.hi{outline:3px solid var(--ink);outline-offset:3px;transform:scale(1.1)}
+.slot.k{font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row+.row{margin-top:8px}
+.p{min-width:44px;height:44px;padding:0 10px;border:1.5px solid var(--ink);background:var(--bg);font-size:20px;font-weight:600}
+.p.k{font-size:15px}
+.p.c{font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center}
+.p.c i{width:14px;height:14px;border:1.5px solid var(--ink);display:inline-block}
+.p.c.r i{background:var(--red);border-color:var(--red)}
+.p.c.b i{background:var(--blue);border-color:var(--blue)}
+.p.c.on{background:var(--ink);color:var(--bg)}
+.p.c.on i{border-color:var(--bg)}
+.ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.b{height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600}
+.b.go{background:var(--ink);color:var(--bg)}
+.sp{display:flex;gap:8px;align-items:center;color:var(--mute);font-size:14px;margin-left:auto}
+.sp input{accent-color:var(--ink);width:100px}
+#status{margin:0;min-height:1.5em;font-weight:600}
+#status.bad{color:var(--red)}
+#next[hidden]{display:none}
+.note{font-size:14px;color:var(--mute);margin:0;max-width:62ch}
+.rules{border-top:1.5px solid var(--ink);padding-top:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.rules p{margin:0;font-size:15px}
+.rules b{display:block}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="wrap">
-<h1>Robot logique</h1>
-<p>Écris un programme avec des flèches et des fonctions, puis lance-le : le robot doit arriver au drapeau sans sortir du chemin.</p>
-</div></header>
+<main>
+<header><h1>Robot logique</h1><nav id="lvls" aria-label="Niveaux"></nav></header>
 
-<main class="band game"><div class="wrap">
-<section class="stage" aria-label="Plateau">
-<div class="lh"><span id="num"></span><h2 id="name"></h2></div>
+<div class="game">
+<section class="top" aria-label="Plateau">
+<h2 id="name"></h2>
+<span class="tag" id="tag"></span>
 <p id="hint"></p>
 <svg id="board" role="img" aria-label="Plateau de jeu"></svg>
-<div id="win"><div><h2>Bravo !</h2><p id="winmsg"></p><button class="b go" id="next">Niveau suivant</button></div></div>
 </section>
 
-<section class="panel" aria-label="Programme">
+<section aria-label="Programme" style="display:grid;gap:22px">
 <div><h3>Programme</h3><div id="funcs"></div></div>
-<div><h3>Instructions</h3><div class="pal" id="pal"></div></div>
+<div><h3>Instructions</h3><div class="row" id="pal"></div><div class="row" id="cond"></div></div>
 <div class="ctrl">
 <button class="b go" id="run">Lancer</button>
 <button class="b" id="step">Pas à pas</button>
@@ -115,192 +95,175 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <button class="b" id="clear">Tout effacer</button>
 <label class="sp" for="speed">Vitesse <input type="range" id="speed" min="0" max="3" value="1"></label>
 </div>
-<p id="status" aria-live="polite"></p>
-<p class="keys">Clavier : ↑ avancer, ← et → tourner, 1 et 2 pour F1 et F2, Retour arrière pour effacer, Entrée pour lancer.</p>
+<div class="row"><p id="status" aria-live="polite"></p><button class="b go" id="next" hidden>Niveau suivant</button></div>
+<p class="note">Clique sur une case du programme, choisis une couleur si besoin, puis une instruction. Clavier : ↑ ← →, 1 2 3, W R B N pour la condition (blanc, rouge, bleu, aucune), Retour arrière pour effacer, Entrée pour lancer.</p>
 </section>
-</div></main>
+</div>
 
-<nav class="band lv" aria-label="Niveaux"><div class="wrap">
-<h2>Niveaux</h2>
-<div id="lvls"></div>
-</div></nav>
-
-<section class="band help"><div class="wrap">
-<div><h3>Avancer et tourner</h3><p>La flèche droite fait avancer le robot d'une case. Les flèches courbes le font pivoter sur place, sans bouger.</p></div>
-<div><h3>Les fonctions</h3><p>Le programme commence par F1. Placer « F2 » dans F1 exécute tout F2, puis revient là où on en était.</p></div>
-<div><h3>Les boucles</h3><p>Une fonction qui s'appelle elle-même recommence depuis le début : c'est comme ça qu'on répète un motif sans fin.</p></div>
-</div></section>
+<section class="rules">
+<p><b>↑ ← →</b>Avancer d'une case, pivoter à gauche, pivoter à droite.</p>
+<p><b>F1 F2 F3</b>Le programme démarre dans F1. Appeler une fonction exécute ses instructions puis revient à la suite.</p>
+<p><b>Couleurs</b>Une instruction colorée ne s'exécute que si le robot est sur une case de cette couleur.</p>
+<p><b>But</b>Ramasser tous les points sans sortir du plateau.</p>
+</section>
+</main>
 
 <script>
 {
 const LV=[
- {n:'Premiers pas',t:'EEEE',f:[5],h:'Fais avancer le robot jusqu’au drapeau.'},
- {n:'Le virage',t:'EEESSS',f:[7],h:'Tourner ne déplace pas le robot : il pivote sur sa case.'},
- {n:'La répétition',t:'EEEEEEEEEEE',f:[3],h:'Trop loin pour 3 cases… Une fonction peut s’appeler elle-même pour se répéter.'},
- {n:'L’escalier',t:'ESESESESES',f:[5],h:'Trouve le petit motif qui se répète, puis fais-le boucler.'},
- {n:'Le zigzag',t:'EEESSEEESSEEE',f:[6,3],h:'F2 peut regrouper une suite d’instructions que tu utilises plusieurs fois.'},
- {n:'Le grand tour',t:'EEEESSSSWWWWNNN',f:[4,5],h:'Les quatre côtés se ressemblent beaucoup.'},
- {n:'Les créneaux',t:'EENNEESSEENNEESSEE',f:[9,3],h:'Monter, avancer, descendre, avancer… et recommencer.'},
- {n:'Les méandres',t:'EEESWWWSEEESWWWSEEE',f:[9,3],h:'Aller, descendre, revenir, descendre.'}
+ {n:'Encore et encore',k:'Boucle infinie',h:'Deux cases seulement. Une fonction peut s’appeler elle-même.',
+  m:['wwwwwwwwwwwW'],s:[0,0,1],f:[2]},
+ {n:'Le motif',k:'Répéter un motif',h:'Repère ce qui se répète, écris-le une fois, puis boucle.',
+  m:['ww......','.ww.....','..ww....','...ww...','....ww..','.....ww.','......ww','.......W'],s:[0,0,1],f:[5]},
+ {n:'La spirale',k:'Tant que',h:'Avance tant que la case est blanche ; tourne quand elle est rouge.',
+  m:['wwwwwwwwr','........w','rwwwwwr.w','w.....w.w','w.rwW.w.w','w.w...w.w','w.rwwwr.w','w.......w','rwwwwwwwr'],s:[0,0,1],f:[3]},
+ {n:'Deux couleurs',k:'Plusieurs conditions',h:'Le rouge et le bleu ne demandent pas la même réaction.',
+  m:['.........W.','.........w.','.........w.','........rb.','........w..','........w..','........rwb','....rwr...w','....w.w...w','....w.w...w','wwwwb.w..rb','......w..w.','......bwwb.'],s:[0,10,1],f:[4]},
+ {n:'Demi-tour',k:'Si … alors (fonctions)',h:'Une couleur peut déclencher toute une fonction, pas seulement une instruction.',
+  m:['wwwwwwwwr.','........w.','...bwwwww.','...w......','...wwwwr..','.......w..','.bwwwwww..','.w........','.wwwwwW...'],s:[0,0,1],f:[4,4,4]},
+ {n:'Le peigne',k:'Boucles imbriquées',h:'Une boucle principale, et pour chaque dent une autre boucle qui monte puis redescend.',
+  m:['.....R.......','.....w.....R.','..R..w.....w.','..w..w...R.w.','..w..w...w.w.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5]},
+ {n:'Aller-retour',k:'Récursivité',h:'Rien ne marque la case de départ. Pour y revenir, il faut compter les pas… sans compteur.',
+  m:['....W......','....w......','....w......','....w......','wwwwwwwwwwR'],s:[4,4,1],f:[3,5,2]},
+ {n:'La pile',k:'Récursivité',h:'Les dents sont bleues comme leur base : impossible de savoir où s’arrêter en redescendant, sauf en se souvenant.',
+  m:['.....R.......','.....b.....R.','..R..b.....b.','..b..b...R.b.','..b..b...b.b.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5]}
 ];
-const D=[[0,-1],[1,0],[0,1],[-1,0]],K={N:0,E:1,S:2,W:3},C=64,MAX=400,KEY='robot-logique.v1';
-const IC={
- F:'<svg class="ic" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg>',
- L:'<svg class="ic" viewBox="0 0 24 24"><path d="M17 20v-7a5 5 0 0 0-5-5H5M9 4 5 8l4 4"/></svg>',
- R:'<svg class="ic" viewBox="0 0 24 24"><path d="M7 20v-7a5 5 0 0 1 5-5h7M15 4l4 4-4 4"/></svg>'};
-const NM={F:'Avancer',L:'Gauche',R:'Droite','1':'F1','2':'F2'};
+const D=[[0,-1],[1,0],[0,1],[-1,0]],C=56,MAX=1500,KEY='robot-logique.v2';
+const GL={F:'↑',L:'←',R:'→'},NM={F:'avancer',L:'pivoter à gauche',R:'pivoter à droite','1':'F1','2':'F2','3':'F3'},CN={w:'blanc',r:'rouge',b:'bleu'};
 const $=i=>document.getElementById(i);
-const ico=v=>IC[v]||'F'+v;
-
 let S={lvl:0,progs:{},done:[]},sel={f:0,i:0},G=null,ex=null,timer=null,rot=0;
 
 function geo(l){
- let x=0,y=0;const p=[[0,0]];
- for(const c of l.t){x+=D[K[c]][0];y+=D[K[c]][1];p.push([x,y])}
- const mx=Math.min(...p.map(a=>a[0])),my=Math.min(...p.map(a=>a[1]));
- const pts=p.map(([a,b])=>[a-mx,b-my]);
- return {pts,start:pts[0],goal:pts[pts.length-1],dir:K[l.t[0]],
-  w:Math.max(...pts.map(a=>a[0]))+1,h:Math.max(...pts.map(a=>a[1]))+1,set:new Set(pts.map(a=>a.join(',')))};
+ const t=new Map(),stars=[];
+ l.m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;const c=ch.toLowerCase();t.set(x+','+y,c);if(ch!==c)stars.push(x+','+y)}));
+ let cols=[...new Set([...t.values()].filter(c=>c!=='w'))].sort().reverse();if(cols.length)cols=['w',...cols];
+ return {t,stars,cols,w:l.m[0].length,h:l.m.length,sx:l.s[0],sy:l.s[1],sd:l.s[2]};
 }
 function prog(){
  const l=LV[S.lvl];let p=S.progs[S.lvl];
- if(!Array.isArray(p)||p.length!==l.f.length||p.some((r,i)=>!Array.isArray(r)||r.length!==l.f[i]))p=S.progs[S.lvl]=l.f.map(n=>Array(n).fill(null));
+ const ok=Array.isArray(p)&&p.length===l.f.length&&p.every((r,i)=>Array.isArray(r)&&r.length===l.f[i]);
+ if(!ok)p=S.progs[S.lvl]=l.f.map(n=>Array.from({length:n},()=>({o:null,c:null})));
  return p;
 }
+const used=()=>prog().flat().filter(s=>s.o).length;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 function drawBoard(){
  G=geo(LV[S.lvl]);
- const pad=12,W=G.w*C+pad*2,H=G.h*C+pad*2+6;
- $('board').setAttribute('viewBox',`${-pad} ${-pad} ${W} ${H}`);
- $('board').style.maxWidth=Math.max(W*1.25,260)+'px';
- const isG=(x,y)=>x===G.goal[0]&&y===G.goal[1];
- const gx=G.goal[0]*C+C/2,gy=G.goal[1]*C+C/2;
- $('board').innerHTML=
-  G.pts.map(([x,y])=>`<rect class="side" x="${x*C+3}" y="${y*C+9}" width="${C-6}" height="${C-6}" rx="10"/>`).join('')+
-  G.pts.map(([x,y])=>`<rect class="tile${isG(x,y)?' g':''}" x="${x*C+3}" y="${y*C+3}" width="${C-6}" height="${C-6}" rx="10"/>`).join('')+
-  `<g transform="translate(${gx} ${gy})"><g class="flag" id="flag"><line x1="-8" y1="16" x2="-8" y2="-20"/><path d="M-8 -20 L16 -12 L-8 -4Z"/></g></g>`+
-  `<g id="bot"><g id="botf"><ellipse class="shad" cx="3" cy="7" rx="21" ry="19"/><g id="botr">`+
-  `<rect class="wheel" x="-24" y="-13" width="8" height="26" rx="3"/><rect class="wheel" x="16" y="-13" width="8" height="26" rx="3"/>`+
-  `<circle class="body" r="18"/><circle class="bodyl" cx="-4" cy="-5" r="11"/>`+
-  `<path class="nose" d="M0 -28 L-7 -19 L7 -19Z"/><circle class="eye" cx="-6" cy="-7" r="3.5"/><circle class="eye" cx="6" cy="-7" r="3.5"/>`+
-  `</g></g></g>`;
+ const pad=6,W=G.w*C+pad*2,H=G.h*C+pad*2;
+ const b=$('board');b.setAttribute('viewBox',`${-pad} ${-pad} ${W} ${H}`);b.style.maxWidth=Math.max(W*1.1,240)+'px';
+ let s='';
+ for(const [k,c] of G.t){const [x,y]=k.split(',').map(Number);
+  s+=`<rect class="t${c==='w'?'':' '+c}" x="${x*C+3}" y="${y*C+3}" width="${C-6}" height="${C-6}"/>`;
+  if(G.stars.includes(k))s+=`<circle class="s" id="s${x}_${y}" cx="${x*C+C/2}" cy="${y*C+C/2}" r="7"/>`;}
+ s+=`<g id="bot"><g id="botf"><g id="botr"><path d="M0 -19 L15 15 L0 7 L-15 15Z"/></g></g></g>`;
+ b.innerHTML=s;
 }
+const spd=()=>[600,320,140,40][+$('speed').value]??320;
 function place(x,y,instant){
- const b=$('bot'),r=$('botr');
- const t=instant?'0s':Math.min(spd()*0.85,320)/1000+'s';
- b.style.setProperty('--t',t);r.style.setProperty('--t',t);
- b.style.transform=`translate(${x*C+C/2}px,${y*C+C/2}px)`;
- r.style.transform=`rotate(${rot}deg)`;
+ const d=instant?'0s':Math.min(spd()*.85,260)/1000+'s';
+ $('bot').style.setProperty('--d',d);$('botr').style.setProperty('--d',d);
+ $('bot').style.transform=`translate(${x*C+C/2}px,${y*C+C/2}px)`;
+ $('botr').style.transform=`rotate(${rot}deg)`;
 }
 function drawFuncs(){
- const p=prog();
- $('funcs').innerHTML=p.map((row,f)=>`<div class="fn"><span class="fl">F${f+1}</span><div class="slots">${
-  row.map((v,i)=>`<button class="slot${v?' f':''}${sel.f===f&&sel.i===i?' sel':''}" data-f="${f}" data-i="${i}" aria-label="F${f+1}, case ${i+1} : ${v?NM[v]:'vide'}">${v?ico(v):''}</button>`).join('')
+ $('funcs').innerHTML=prog().map((row,f)=>`<div class="fn"><span class="fl">F${f+1}</span><div class="slots">${
+  row.map((v,i)=>`<button class="slot${v.o?' f':''}${v.c?' '+v.c:''}${/\d/.test(v.o)?' k':''}${sel.f===f&&sel.i===i?' sel':''}" data-f="${f}" data-i="${i}" aria-label="F${f+1} case ${i+1} : ${v.o?NM[v.o]:'vide'}${v.c?', si '+CN[v.c]:''}">${v.o?(GL[v.o]||'F'+v.o):''}</button>`).join('')
  }</div></div>`).join('');
+ drawCond();
 }
 function drawPal(){
  const n=LV[S.lvl].f.length;
- $('pal').innerHTML=['F','L','R'].map(v=>`<button class="pi" data-v="${v}">${IC[v]}${NM[v]}</button>`).join('')+
-  Array.from({length:n},(_,i)=>`<button class="pi c" data-v="${i+1}">F${i+1}</button>`).join('');
+ $('pal').innerHTML=['F','L','R'].map(v=>`<button class="p" data-v="${v}" aria-label="${NM[v]}">${GL[v]}</button>`).join('')+
+  Array.from({length:n},(_,i)=>`<button class="p k" data-v="${i+1}">F${i+1}</button>`).join('');
+}
+function drawCond(){
+ if(!G.cols.length){$('cond').innerHTML='';return}
+ const cur=prog()[sel.f]?.[sel.i]?.c||null;
+ $('cond').innerHTML=[null,...G.cols].map(c=>`<button class="p c${c?' '+c:''}${cur===c?' on':''}" data-c="${c||''}"><i></i>${c?'si '+CN[c]:'toujours'}</button>`).join('');
 }
 function drawLvls(){
- $('lvls').innerHTML=LV.map((l,i)=>`<button class="lb${i===S.lvl?' on':''}${S.done.includes(i)?' done':''}" data-l="${i}"><b>${i+1}</b>${l.n}${S.done.includes(i)?'<i>✓</i>':''}</button>`).join('');
+ $('lvls').innerHTML=LV.map((l,i)=>`<button class="${i===S.lvl?'on ':''}${S.done.includes(i)?'done':''}" data-l="${i}" aria-label="Niveau ${i+1} : ${l.n}" title="${l.n}">${i+1}</button>`).join('');
 }
-function status(t,c){const s=$('status');s.textContent=t||'';s.className=c||''}
+function status(t,c){$('status').textContent=t||'';$('status').className=c||''}
 function hi(f,i){
  document.querySelectorAll('.slot.hi').forEach(e=>e.classList.remove('hi'));
  if(f!=null)document.querySelector(`.slot[data-f="${f}"][data-i="${i}"]`)?.classList.add('hi');
 }
-const spd=()=>[700,420,230,110][+$('speed').value]||420;
 function stopT(){clearTimeout(timer);timer=null;$('run').textContent='Lancer'}
-
 function reset(){
- stopT();ex=null;hi(null);
- rot=G.dir*90;
- $('botf').classList.remove('fall');$('flag').classList.remove('up');
- $('win').hidden=true;
- place(G.start[0],G.start[1],true);
- status('');
+ stopT();ex=null;hi(null);rot=G.sd*90;
+ $('botf').classList.remove('fall');
+ document.querySelectorAll('.s').forEach(e=>e.classList.remove('got'));
+ place(G.sx,G.sy,true);status('');$('next').hidden=true;
 }
 function end(win,msg){
  ex.over=true;stopT();
  if(win){
   if(!S.done.includes(S.lvl))S.done.push(S.lvl);save();drawLvls();
-  const used=prog().flat().filter(Boolean).length;
-  $('flag').classList.add('up');
-  status('Arrivé !','ok');
-  setTimeout(()=>{
-   $('winmsg').textContent=`Niveau réussi avec ${used} instruction${used>1?'s':''} en ${ex.n} étapes.`;
-   const last=S.lvl===LV.length-1;
-   $('next').textContent=last?'Revoir les niveaux':'Niveau suivant';
-   $('win').hidden=false;$('next').focus();
-  },spd()+250);
+  const u=used();status(`Réussi : ${u} instruction${u>1?'s':''}, ${ex.n} étapes.`);
+  $('next').textContent=S.lvl===LV.length-1?'Revenir au niveau 1':'Niveau suivant';$('next').hidden=false;
  }else status(msg,'bad');
  return 'end';
 }
 function tick(){
- if(!ex)ex={st:[{f:0,i:0}],x:G.start[0],y:G.start[1],d:G.dir,n:0};
+ if(!ex)ex={st:[{f:0,i:0}],x:G.sx,y:G.sy,d:G.sd,n:0,left:new Set(G.stars)};
  if(ex.over)return 'end';
  const p=prog();
  while(ex.st.length){
   const t=ex.st[ex.st.length-1];
   if(t.i>=p[t.f].length){ex.st.pop();continue}
   const v=p[t.f][t.i++];
-  if(!v)continue;
+  if(!v.o)continue;
+  if(v.c&&G.t.get(ex.x+','+ex.y)!==v.c)continue;
   hi(t.f,t.i-1);
-  if(++ex.n>MAX)return end(false,'Trop d’étapes : le robot tourne en rond sans arriver.');
-  if(v==='F'){
+  if(++ex.n>MAX)return end(false,'Trop d’étapes : le robot tourne en rond.');
+  if(v.o==='F'){
    ex.x+=D[ex.d][0];ex.y+=D[ex.d][1];place(ex.x,ex.y);
-   if(!G.set.has(ex.x+','+ex.y)){$('botf').classList.add('fall');return end(false,'Oups, le robot est sorti du chemin.')}
-   if(ex.x===G.goal[0]&&ex.y===G.goal[1])return end(true);
+   const k=ex.x+','+ex.y;
+   if(!G.t.has(k)){$('botf').classList.add('fall');return end(false,'Sorti du plateau.')}
+   if(ex.left.delete(k)){document.getElementById('s'+k.replace(',','_'))?.classList.add('got');if(!ex.left.size)return end(true)}
    return 'move';
   }
-  if(v==='L'||v==='R'){ex.d=(ex.d+(v==='R'?1:3))%4;rot+=v==='R'?90:-90;place(ex.x,ex.y);return 'turn'}
-  const f=+v-1;if(!(f>=0&&f<p.length))continue;
+  if(v.o==='L'||v.o==='R'){ex.d=(ex.d+(v.o==='R'?1:3))%4;rot+=v.o==='R'?90:-90;place(ex.x,ex.y);return 'turn'}
+  const f=+v.o-1;if(!(f>=0&&f<p.length))continue;
   if(t.i>=p[t.f].length)ex.st.pop();
-  if(ex.st.length>=100)return end(false,'Trop d’appels imbriqués.');
+  if(ex.st.length>=200)return end(false,'Pile d’appels trop profonde.');
   ex.st.push({f,i:0});return 'call';
  }
- return end(false,'Le programme est terminé, mais le robot n’est pas arrivé.');
+ const r=ex.left.size;
+ return end(false,`Programme terminé : il reste ${r} point${r>1?'s':''}.`);
 }
+function empty(){if(used())return false;status('Le programme est vide.','bad');return true}
 function run(){
  if(timer){stopT();return}
- if(!prog().flat().some(Boolean)){status('Le programme est vide : ajoute des instructions dans F1.','bad');return}
+ if(empty())return;
  if(ex&&ex.over)reset();
  status('');$('run').textContent='Pause';
- const loop=()=>{const r=tick();if(r==='end')return;timer=setTimeout(loop,r==='call'?spd()/3:spd())};
+ const loop=()=>{const r=tick();if(r==='end')return;timer=setTimeout(loop,r==='call'?spd()/4:spd())};
  loop();
 }
-function step(){
- stopT();
- if(ex&&ex.over)reset();
- if(!prog().flat().some(Boolean)){status('Le programme est vide : ajoute des instructions dans F1.','bad');return}
- tick();
-}
+function step(){stopT();if(empty())return;if(ex&&ex.over)reset();tick()}
 function edited(){save();drawFuncs();if(ex)reset()}
-function put(v){
- const p=prog();if(sel.f>=p.length)sel={f:0,i:0};
- p[sel.f][sel.i]=v;
- if(sel.i<p[sel.f].length-1)sel.i++;
- edited();
-}
-function erase(){const p=prog();if(p[sel.f])p[sel.f][sel.i]=null;edited()}
+function cur(){const p=prog();if(!p[sel.f]||!p[sel.f][sel.i])sel={f:0,i:0};return p[sel.f][sel.i]}
+function put(o){const s=cur();s.o=o;if(sel.i<prog()[sel.f].length-1)sel.i++;edited()}
+function cond(c){if(c&&!G.cols.includes(c))return;cur().c=c;edited()}
+function erase(){const s=cur();s.o=null;s.c=null;edited()}
 function load(i){
- stopT();S.lvl=i;sel={f:0,i:0};
- const l=LV[i];
- $('num').textContent='Niveau '+(i+1);$('name').textContent=l.n;$('hint').textContent=l.h;
- drawBoard();drawFuncs();drawPal();drawLvls();reset();save();
+ stopT();S.lvl=i;sel={f:0,i:0};const l=LV[i];
+ $('name').textContent=`${i+1}. ${l.n}`;$('tag').textContent=l.k;$('hint').textContent=l.h;
+ drawBoard();drawPal();drawFuncs();drawLvls();reset();save();
 }
 
 $('funcs').addEventListener('click',e=>{
  const b=e.target.closest('.slot');if(!b)return;
  const f=+b.dataset.f,i=+b.dataset.i;
- if(sel.f===f&&sel.i===i&&prog()[f][i]){erase();return}
+ if(sel.f===f&&sel.i===i&&(prog()[f][i].o||prog()[f][i].c)){erase();return}
  sel={f,i};drawFuncs();
 });
-$('pal').addEventListener('click',e=>{const b=e.target.closest('.pi');if(b)put(b.dataset.v)});
-$('lvls').addEventListener('click',e=>{const b=e.target.closest('.lb');if(b)load(+b.dataset.l)});
+$('pal').addEventListener('click',e=>{const b=e.target.closest('.p');if(b)put(b.dataset.v)});
+$('cond').addEventListener('click',e=>{const b=e.target.closest('.p');if(b)cond(b.dataset.c||null)});
+$('lvls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(+b.dataset.l)});
 $('run').addEventListener('click',run);
 $('step').addEventListener('click',step);
 $('reset').addEventListener('click',reset);
@@ -308,9 +271,11 @@ $('clear').addEventListener('click',()=>{S.progs[S.lvl]=null;sel={f:0,i:0};edite
 $('next').addEventListener('click',()=>load(S.lvl===LV.length-1?0:S.lvl+1));
 document.addEventListener('keydown',e=>{
  if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey)return;
- const m={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key];
+ const m={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key],k=e.key.toLowerCase();
  if(m){e.preventDefault();put(m)}
- else if((e.key==='1'||e.key==='2')&&+e.key<=LV[S.lvl].f.length)put(e.key);
+ else if(/^[1-3]$/.test(e.key)&&+e.key<=LV[S.lvl].f.length)put(e.key);
+ else if(k==='r'||k==='b'||k==='w')cond(k);
+ else if(k==='n')cond(null);
  else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();erase()}
  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();run()}
 });
