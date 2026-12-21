@@ -65,7 +65,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .sp input{accent-color:var(--ink);width:100px}
 #status{margin:0;min-height:1.5em;font-weight:600}
 #status.bad{color:var(--red)}
-#next[hidden]{display:none}
+#next[hidden],#tip[hidden]{display:none}
+#tips{margin:12px 0 10px;padding-left:22px;max-width:62ch;display:grid;gap:6px}
+#tips:empty{display:none}
+#tips li.sol{font-weight:600}
+#tip{height:36px;margin-top:10px;font-size:14px}
 .note{font-size:14px;color:var(--mute);margin:0;max-width:62ch}
 .rules{border-top:1.5px solid var(--ink);padding-top:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .rules p{margin:0;font-size:15px}
@@ -82,6 +86,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 <h2 id="name"></h2>
 <span class="tag" id="tag"></span>
 <p id="hint"></p>
+<ol id="tips"></ol>
+<button class="b" id="tip">Indice</button>
 <svg id="board" role="img" aria-label="Plateau de jeu"></svg>
 </section>
 
@@ -112,25 +118,44 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 {
 const LV=[
  {n:'Encore et encore',k:'Boucle infinie',h:'Deux cases seulement. Une fonction peut s’appeler elle-même.',
-  m:['wwwwwwwwwwwW'],s:[0,0,1],f:[2]},
+  m:['wwwwwwwwwwwW'],s:[0,0,1],f:[2],
+  i:['Le robot doit avancer plein de fois, mais tu n’as que 2 cases.','Si F1 s’appelle elle-même, elle recommence depuis le début : c’est une boucle.','F1 : ↑ · F1']},
  {n:'Le motif',k:'Répéter un motif',h:'Repère ce qui se répète, écris-le une fois, puis boucle.',
-  m:['ww......','.ww.....','..ww....','...ww...','....ww..','.....ww.','......ww','.......W'],s:[0,0,1],f:[5]},
+  m:['ww......','.ww.....','..ww....','...ww...','....ww..','.....ww.','......ww','.......W'],s:[0,0,1],f:[5],
+  i:['Le chemin est un escalier : avancer, descendre, avancer, descendre…','Une marche = avancer, pivoter, avancer, pivoter dans l’autre sens.','F1 : ↑ · → · ↑ · ← · F1']},
  {n:'La spirale',k:'Tant que',h:'Avance tant que la case est blanche ; tourne quand elle est rouge.',
-  m:['wwwwwwwwr','........w','rwwwwwr.w','w.....w.w','w.rwW.w.w','w.w...w.w','w.rwwwr.w','w.......w','rwwwwwwwr'],s:[0,0,1],f:[3]},
+  m:['wwwwwwwwr','........w','rwwwwwr.w','w.....w.w','w.rwW.w.w','w.w...w.w','w.rwwwr.w','w.......w','rwwwwwwwr'],s:[0,0,1],f:[3],
+  i:['Tous les virages sont sur des cases rouges, et ils tournent tous dans le même sens.','Une instruction « si rouge » ne s’exécute que sur le rouge : partout ailleurs, elle est ignorée.','F1 : ↑ · → si rouge · F1']},
  {n:'Deux couleurs',k:'Plusieurs conditions',h:'Le rouge et le bleu ne demandent pas la même réaction.',
-  m:['.........W.','.........w.','.........w.','........rb.','........w..','........w..','........rwb','....rwr...w','....w.w...w','....w.w...w','wwwwb.w..rb','......w..w.','......bwwb.'],s:[0,10,1],f:[4]},
+  m:['.........W.','.........w.','.........w.','........rb.','........w..','........w..','........rwb','....rwr...w','....w.w...w','....w.w...w','wwwwb.w..rb','......w..w.','......bwwb.'],s:[0,10,1],f:[4],
+  i:['Regarde dans quel sens le chemin tourne sur chaque couleur.','Rouge : à droite. Bleu : à gauche. Les deux conditions peuvent cohabiter dans la même boucle.','F1 : ↑ · → si rouge · ← si bleu · F1']},
+ {n:'Le détour',k:'Appel conditionnel',h:'Sur le rouge, il faut faire plusieurs choses d’affilée. Une seule instruction colorée ne suffit plus.',
+  m:['...............wwW','...........wwwwr..','........wwwr......','...wwwwwr.........','wwwr..............'],s:[0,4,1],f:[3,3],
+  i:['Sur chaque case rouge, le robot doit monter d’un couloir : pivoter, avancer, pivoter.','Range ces 3 actions dans F2, puis appelle F2 seulement sur le rouge : sélectionne la case, choisis « si rouge », puis clique F2.','F1 : ↑ · F2 si rouge · F1 — F2 : ← · ↑ · →']},
  {n:'Demi-tour',k:'Si … alors (fonctions)',h:'Une couleur peut déclencher toute une fonction, pas seulement une instruction.',
-  m:['wwwwwwwwr.','........w.','...bwwwww.','...w......','...wwwwr..','.......w..','.bwwwwww..','.w........','.wwwwwW...'],s:[0,0,1],f:[4,4,4]},
+  m:['wwwwwwwwr.','........w.','...bwwwww.','...w......','...wwwwr..','.......w..','.bwwwwww..','.w........','.wwwwwW...'],s:[0,0,1],f:[4,4,4],
+  i:['Au bout de chaque ligne, il faut un demi-tour complet : pivoter, avancer, avancer, pivoter.','Un demi-tour vers la droite dans F2 (sur le rouge), un vers la gauche dans F3 (sur le bleu).','F1 : ↑ · F2 si rouge · F3 si bleu · F1 — F2 : → · ↑ · ↑ · → — F3 : ← · ↑ · ↑ · ←']},
  {n:'Le peigne',k:'Boucles imbriquées',h:'Une boucle principale, et pour chaque dent une autre boucle qui monte puis redescend.',
-  m:['.....R.......','.....w.....R.','..R..w.....w.','..w..w...R.w.','..w..w...w.w.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5]},
+  m:['.....R.......','.....w.....R.','..R..w.....w.','..w..w...R.w.','..w..w...w.w.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5],
+  i:['F1 longe le couloir et, sur le bleu, appelle F2 qui s’occupe d’une dent.','F2 pivote vers la dent, appelle F3 (monter, faire demi-tour sur le rouge, redescendre jusqu’au bleu), puis pivote pour reprendre le couloir. F3 continue « si blanc » ou « si rouge » et s’arrête tout seul sur le bleu.','F1 : ↑ · F2 si bleu · F1 — F2 : ← · F3 · ← — F3 : ↑ · → si rouge · → si rouge · F3 si blanc · F3 si rouge']},
  {n:'Aller-retour',k:'Récursivité',h:'Rien ne marque la case de départ. Pour y revenir, il faut compter les pas… sans compteur.',
-  m:['....W......','....w......','....w......','....w......','wwwwwwwwwwR'],s:[4,4,1],f:[3,5,2]},
+  m:['....W......','....w......','....w......','....w......','wwwwwwwwwwR'],s:[4,4,1],f:[3,5,2],
+  i:['Chaque appel de fonction qui n’est pas fini reste « en attente ». S’il reste une instruction après l’appel, elle sera exécutée au retour.','F2 : avancer, puis s’appeler elle-même (si blanc), puis avancer encore. Chaque pas à l’aller laisse un pas en attente pour le retour. Sur le rouge, fais demi-tour.','F1 : F2 · → · F3 — F2 : ↑ · → si rouge · → si rouge · F2 si blanc · ↑ — F3 : ↑ · F3']},
  {n:'La pile',k:'Récursivité',h:'Les dents sont bleues comme leur base : impossible de savoir où s’arrêter en redescendant, sauf en se souvenant.',
-  m:['.....R.......','.....b.....R.','..R..b.....b.','..b..b...R.b.','..b..b...b.b.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5]}
+  m:['.....R.......','.....b.....R.','..R..b.....b.','..b..b...R.b.','..b..b...b.b.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5],
+  i:['Même structure que « Le peigne », mais F3 doit revenir exactement au pied de la dent.','Reprends l’astuce de « Aller-retour » : F3 avance, s’appelle (si bleu), puis avance encore au retour.','F1 : ↑ · F2 si bleu · F1 — F2 : ← · F3 · ← — F3 : ↑ · → si rouge · → si rouge · F3 si bleu · ↑']},
+ {n:'Le double',k:'Récursivité',h:'Va chercher le point à droite, puis repars à gauche deux fois plus loin que tu n’es allé.',
+  m:['......W..........','......w..........','......w..........','......w..........','wwwwwwwwwwwwwwwwR'],s:[11,4,1],f:[3,6,2],
+  i:['C’est « Aller-retour », mais le retour doit être deux fois plus long que l’aller.','Chaque appel en attente peut rendre plus d’un pas au retour.','F1 : F2 · → · F3 — F2 : ↑ · → si rouge · → si rouge · F2 si blanc · ↑ · ↑ — F3 : ↑ · F3']},
+ {n:'L’arbre',k:'Récursivité en arbre',h:'Chaque case bleue est un embranchement, chaque case rouge une feuille. Explore tout l’arbre.',
+  m:['R.RwbwR','w...w..','bwbwb..','w.w.w..','R.w.R..'],s:[2,4,0],f:[1,7,4],
+  i:['Explorer une branche = avancer de 2, traiter la case, revenir de 2. Sur une feuille rouge, traiter = faire demi-tour.','Sur un embranchement bleu : pivoter à gauche, explorer la branche, explorer l’autre branche (on est déjà face à elle au retour), pivoter à gauche. F2 explore, F3 gère l’embranchement, et F2 et F3 s’appellent l’une l’autre.','F1 : F2 — F2 : ↑ · ↑ · F3 si bleu · → si rouge · → si rouge · ↑ · ↑ — F3 : ← · F2 · F2 · ←']}
 ];
-const D=[[0,-1],[1,0],[0,1],[-1,0]],C=56,MAX=1500,KEY='robot-logique.v2';
+const D=[[0,-1],[1,0],[0,1],[-1,0]],C=56,MAX=1500,KEY='robot-logique.v3';
 const GL={F:'↑',L:'←',R:'→'},NM={F:'avancer',L:'pivoter à gauche',R:'pivoter à droite','1':'F1','2':'F2','3':'F3'},CN={w:'blanc',r:'rouge',b:'bleu'};
 const $=i=>document.getElementById(i);
+let tips=0;
+function drawTips(){const l=LV[S.lvl];$('tips').innerHTML=l.i.slice(0,tips).map((t,j)=>`<li${j===l.i.length-1?' class="sol"':''}></li>`).join('');[...$('tips').children].forEach((li,j)=>li.textContent=(j===l.i.length-1?'Solution : ':'')+l.i[j]);$('tip').hidden=tips>=l.i.length;$('tip').textContent=tips===l.i.length-1?'Voir la solution':`Indice ${tips+1}/${l.i.length-1}`}
 let S={lvl:0,progs:{},done:[]},sel={f:0,i:0},G=null,ex=null,timer=null,rot=0;
 
 function geo(l){
@@ -251,7 +276,7 @@ function cond(c){if(c&&!G.cols.includes(c))return;cur().c=c;edited()}
 function erase(){const s=cur();s.o=null;s.c=null;edited()}
 function load(i){
  stopT();S.lvl=i;sel={f:0,i:0};const l=LV[i];
- $('name').textContent=`${i+1}. ${l.n}`;$('tag').textContent=l.k;$('hint').textContent=l.h;
+ $('name').textContent=`${i+1}. ${l.n}`;$('tag').textContent=l.k;$('hint').textContent=l.h;tips=0;drawTips();
  drawBoard();drawPal();drawFuncs();drawLvls();reset();save();
 }
 
@@ -265,6 +290,7 @@ $('pal').addEventListener('click',e=>{const b=e.target.closest('.p');if(b)put(b.
 $('cond').addEventListener('click',e=>{const b=e.target.closest('.p');if(b)cond(b.dataset.c||null)});
 $('lvls').addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(+b.dataset.l)});
 $('run').addEventListener('click',run);
+$('tip').addEventListener('click',()=>{tips++;drawTips()});
 $('step').addEventListener('click',step);
 $('reset').addEventListener('click',reset);
 $('clear').addEventListener('click',()=>{S.progs[S.lvl]=null;sel={f:0,i:0};edited();status('')});
