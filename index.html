@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Robot logique</title>
-<meta name="claude:search" content="Jeu de logique minimaliste en noir et blanc : on programme un robot avec des flèches, des fonctions F1 à F3 et des conditions de couleur (rouge, bleu) pour ramasser tous les points du plateau. Les niveaux introduisent la boucle, le tant que, le si, les boucles imbriquées puis la récursivité. Genre puzzle de programmation, proche de Robozzle.">
+<meta name="claude:search" content="Jeu de logique minimaliste en noir et blanc : on programme un robot avec des flèches, des fonctions F1 à F3 et des conditions de couleur (rouge, bleu) pour ramasser tous les points du plateau. Les niveaux introduisent la boucle, le tant que, le si, les boucles imbriquées puis la récursivité. Une pile d’exécution affichée sous le plateau montre en direct les instructions en attente. Genre puzzle de programmation, proche de Robozzle.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#333);--red:#e5484d;--blue:#2f6fed}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,6 +65,22 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .sp input{accent-color:var(--ink);width:100px}
 #status{margin:0;min-height:1.5em;font-weight:600}
 #status.bad{color:var(--red)}
+.tape{margin-top:20px;border-top:1.5px solid var(--ink);padding-top:14px}
+.tape h3{margin-bottom:10px}
+#depth{font-weight:400}
+#tape{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:56px;margin-bottom:10px}
+.grp{display:flex;gap:3px;padding:20px 4px 4px;border:1.5px solid var(--line);position:relative}
+.grp:first-of-type{border-color:var(--ink)}
+.grp b{position:absolute;top:1px;left:5px;font-size:12px;font-weight:600;color:var(--mute)}
+.tp{width:30px;height:30px;display:grid;place-items:center;font-size:16px;font-weight:600;border:1.5px solid var(--ink);background:var(--bg)}
+.tp.k{font-size:12px}
+.tp.r{background:var(--red);border-color:var(--red);color:#fff}
+.tp.b{background:var(--blue);border-color:var(--blue);color:#fff}
+.tp.w{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3.5px var(--ink)}
+.tp.now{outline:3px solid var(--ink);outline-offset:2px}
+.tp.now:not(.r):not(.b){background:var(--ink);color:var(--bg)}
+.more{color:var(--mute);font-size:14px;align-self:center}
+.cur{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);padding-right:6px;border-right:1.5px solid var(--ink)}
 #next[hidden],#tip[hidden]{display:none}
 #tips{margin:12px 0 10px;padding-left:22px;max-width:62ch;display:grid;gap:6px}
 #tips:empty{display:none}
@@ -89,6 +105,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 <ol id="tips"></ol>
 <button class="b" id="tip">Indice</button>
 <svg id="board" role="img" aria-label="Plateau de jeu"></svg>
+<div class="tape"><h3>Pile d’exécution <span id="depth"></span></h3><div id="tape" aria-live="off"></div><p class="note">L’instruction encadrée à gauche est celle en cours. Chaque bloc est un appel de fonction : le plus à gauche s’exécute maintenant, les autres attendent leur tour.</p></div>
 </section>
 
 <section aria-label="Programme" style="display:grid;gap:22px">
@@ -215,12 +232,30 @@ function hi(f,i){
  document.querySelectorAll('.slot.hi').forEach(e=>e.classList.remove('hi'));
  if(f!=null)document.querySelector(`.slot[data-f="${f}"][data-i="${i}"]`)?.classList.add('hi');
 }
+const glyph=v=>GL[v.o]||'F'+v.o;
+const cell=(v,now)=>`<span class="tp${v.c?' '+v.c:''}${/\d/.test(v.o)?' k':''}${now?' now':''}" title="${NM[v.o]}${v.c?' si '+CN[v.c]:''}">${glyph(v)}</span>`;
+function drawTape(){
+ const p=prog(),st=ex?ex.st:[{f:0,i:0}],cap=48;
+ let h='',n=0,tot=0,frames=0;
+ if(ex&&ex.last)h+=`<span class="cur">en cours${cell(ex.last,true)}</span>`;
+ for(let k=st.length-1;k>=0;k--){
+  const t=st[k];if(!p[t.f])continue;
+  const it=p[t.f].slice(t.i).filter(v=>v.o);
+  if(!it.length)continue;frames++;
+  let g='';for(const v of it){tot++;if(n<cap){g+=cell(v);n++}}
+  if(g)h+=`<span class="grp"><b>F${t.f+1}</b>${g}</span>`;
+ }
+ if(tot>n)h+=`<span class="more">+${tot-n} instructions</span>`;
+ if(!tot&&!(ex&&ex.last))h='<span class="more">Le programme est vide.</span>';
+ $('tape').innerHTML=h;
+ $('depth').textContent=ex&&!ex.over?`· ${frames} appel${frames>1?'s':''} en attente, ${tot} instruction${tot>1?'s':''}`:'';
+}
 function stopT(){clearTimeout(timer);timer=null;$('run').textContent='Lancer'}
 function reset(){
  stopT();ex=null;hi(null);rot=G.sd*90;
  $('botf').classList.remove('fall');
  document.querySelectorAll('.s').forEach(e=>e.classList.remove('got'));
- place(G.sx,G.sy,true);status('');$('next').hidden=true;
+ place(G.sx,G.sy,true);status('');$('next').hidden=true;drawTape();
 }
 function end(win,msg){
  ex.over=true;stopT();
@@ -241,7 +276,7 @@ function tick(){
   const v=p[t.f][t.i++];
   if(!v.o)continue;
   if(v.c&&G.t.get(ex.x+','+ex.y)!==v.c)continue;
-  hi(t.f,t.i-1);
+  hi(t.f,t.i-1);ex.last=v;
   if(++ex.n>MAX)return end(false,'Trop d’étapes : le robot tourne en rond.');
   if(v.o==='F'){
    ex.x+=D[ex.d][0];ex.y+=D[ex.d][1];place(ex.x,ex.y);
@@ -265,11 +300,12 @@ function run(){
  if(empty())return;
  if(ex&&ex.over)reset();
  status('');$('run').textContent='Pause';
- const loop=()=>{const r=tick();if(r==='end')return;timer=setTimeout(loop,r==='call'?spd()/4:spd())};
+ const loop=()=>{const r=T();if(r==='end')return;timer=setTimeout(loop,r==='call'?spd()/4:spd())};
  loop();
 }
-function step(){stopT();if(empty())return;if(ex&&ex.over)reset();tick()}
-function edited(){save();drawFuncs();if(ex)reset()}
+function step(){stopT();if(empty())return;if(ex&&ex.over)reset();T()}
+function T(){const r=tick();drawTape();return r}
+function edited(){save();drawFuncs();if(ex)reset();drawTape()}
 function cur(){const p=prog();if(!p[sel.f]||!p[sel.f][sel.i])sel={f:0,i:0};return p[sel.f][sel.i]}
 function put(o){const s=cur();s.o=o;if(sel.i<prog()[sel.f].length-1)sel.i++;edited()}
 function cond(c){if(c&&!G.cols.includes(c))return;cur().c=c;edited()}
