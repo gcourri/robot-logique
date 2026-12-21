@@ -23,8 +23,8 @@ pour ramasser tous les points du plateau.
 
 ## Règles
 
-- ↑ avance, ↶ ↷ pivotent sur place.
-- ● ▲ ■ sont trois fonctions ; le programme démarre dans ●.
-- Une instruction marquée d'une couleur ne s'exécute que si le robot est sur une case de cette couleur.
-- Glisser-déposer ou clic : choisis une case du programme, puis une instruction ou une couleur.
+- ↑ avance, ← → pivotent sur place.
+- F1 F2 F3 sont trois fonctions ; le programme démarre dans F1.
+- Une instruction colorée ne s'exécute que si le robot est sur une case de cette couleur (blanc, rouge, bleu).
+- Glisser-déposer ou clic : choisis une case du programme, puis une instruction ou une condition.
 - La liste sous le plateau montre en direct les instructions en attente.

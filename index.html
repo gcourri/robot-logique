@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Robot logique</title>
-<meta name="claude:search" content="Jeu de logique minimaliste en noir et blanc : on programme un robot avec des flèches (avancer, pivoter) et trois fonctions représentées par un rond, un triangle et un carré, avec des conditions de couleur, pour ramasser tous les points du plateau. Les niveaux introduisent la boucle, le tant que, le si, les boucles imbriquées puis la récursivité. Une liste sous le plateau montre en direct les instructions en attente. Genre puzzle de programmation, proche de Robozzle.">
+<meta name="claude:search" content="Jeu de logique minimaliste en noir et blanc : on programme un robot avec des flèches (avancer, pivoter) et trois fonctions F1 à F3, avec des conditions de couleur, pour ramasser tous les points du plateau. Les niveaux introduisent la boucle, le tant que, le si, les boucles imbriquées puis la récursivité. Une liste sous le plateau montre en direct les instructions en attente. Genre puzzle de programmation, proche de Robozzle.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--mute:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#d9d9d9,#333);--red:#e5484d;--blue:#2f6fed;--green:#1f9d55}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -39,16 +39,20 @@ svg.i{width:24px;height:24px;display:block}
 svg.i path,svg.i line{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 svg.i .fill{fill:currentColor;stroke:none}
 .fn{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-.fl{width:26px;flex:none}
+.fl{width:28px;flex:none}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
 button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .slot,.tp{border:1.5px solid var(--line);background:var(--bg);padding:0;display:grid;place-items:center}
 .slot{width:48px;height:48px}
 .slot.f,.tp{border-color:var(--ink)}
-.slot.r,.tp.r{border:3px solid var(--red);box-shadow:inset 0 -7px 0 var(--red)}
-.slot.b,.tp.b{border:3px solid var(--blue);box-shadow:inset 0 -7px 0 var(--blue)}
-.slot.g,.tp.g{border:3px solid var(--green);box-shadow:inset 0 -7px 0 var(--green)}
+.slot.r,.tp.r{background:var(--red);border-color:var(--red);color:#fff}
+.slot.b,.tp.b{background:var(--blue);border-color:var(--blue);color:#fff}
+.slot.g,.tp.g{background:var(--green);border-color:var(--green);color:#fff}
+.slot.w{box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px var(--ink)}
+.tp.w{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3.5px var(--ink)}
+.k{font-size:15px;font-weight:600}
+.tp .k{font-size:12px}
 .slot.sel{outline:2px dashed var(--ink);outline-offset:3px}
 .slot.hi{outline:3px solid var(--ink);outline-offset:3px;transform:scale(1.1)}
 .slot.over{outline:3px solid var(--ink);outline-offset:3px}
@@ -56,11 +60,13 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .row+.row{margin-top:8px}
 .p{width:48px;height:48px;border:1.5px solid var(--ink);background:var(--bg);display:grid;place-items:center;padding:0;font-size:20px;font-weight:600;touch-action:manipulation}
 .p[draggable=true]{cursor:grab}
-.p.c i{width:22px;height:22px;display:block}
-.p.c.r i{background:var(--red)}
-.p.c.b i{background:var(--blue)}
+.p.c{width:auto;padding:0 12px;display:flex;gap:6px;font-size:14px;font-weight:500}
+.p.c i{width:16px;height:16px;display:block;border:1.5px solid var(--ink)}
+.p.c.r i{background:var(--red);border-color:var(--red)}
+.p.c.b i{background:var(--blue);border-color:var(--blue)}
 .p.c.g i{background:var(--green)}
-.p.c.on{outline:3px solid var(--ink);outline-offset:2px}
+.p.c.on{background:var(--ink);color:var(--bg)}
+.p.c.on i{border-color:var(--bg)}
 .ctrl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .b{height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--bg);font-weight:600}
 .b.ic{width:48px;height:48px;padding:0;display:grid;place-items:center}
@@ -73,7 +79,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 #tape{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:42px;margin-top:20px;padding-top:12px;border-top:1.5px solid var(--ink)}
 .tp{width:32px;height:32px}
 .tp svg.i{width:18px;height:18px}
-.tp.r,.tp.b,.tp.g{border-width:2px;box-shadow:none;border-bottom-width:5px}
 .tp.now{outline:3px solid var(--ink);outline-offset:2px;margin-right:8px}
 .more{color:var(--mute);font-size:14px}
 #next[hidden],#tip[hidden]{display:none}
@@ -114,66 +119,64 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 <script>
 {
 const LV=[
- {n:'Premier pas',h:'Glisse ↑ dans les cases de ●, puis appuie sur ▶.',
+ {n:'Premier pas',h:'Glisse ↑ dans les cases de F1, puis appuie sur ▶.',
   m:['wwwW'],s:[0,0,1],f:[3],
-  i:['↑ fait avancer le robot d’une case. Il en faut une par case à parcourir.','● : ↑ ↑ ↑']},
+  i:['↑ fait avancer le robot d’une case. Il en faut une par case à parcourir.','F1 : ↑ ↑ ↑']},
  {n:'Encore et encore',h:'Deux cases seulement. Une fonction peut s’appeler elle-même.',
   m:['wwwwwwwwwwwW'],s:[0,0,1],f:[2],
-  i:['Le robot doit avancer plein de fois, mais tu n’as que 2 cases.','Si ● s’appelle elle-même, elle recommence depuis le début : c’est une boucle.','● : ↑ ●']},
+  i:['Le robot doit avancer plein de fois, mais tu n’as que 2 cases.','Si F1 s’appelle elle-même, elle recommence depuis le début : c’est une boucle.','F1 : ↑ F1']},
  {n:'Le motif',h:'Repère ce qui se répète, écris-le une fois, puis boucle.',
   m:['ww......','.ww.....','..ww....','...ww...','....ww..','.....ww.','......ww','.......W'],s:[0,0,1],f:[5],
-  i:['Le chemin est un escalier : avancer, descendre, avancer, descendre…','Une marche = avancer, pivoter, avancer, pivoter dans l’autre sens.','● : ↑ ↷ ↑ ↶ ●']},
+  i:['Le chemin est un escalier : avancer, descendre, avancer, descendre…','Une marche = avancer, pivoter, avancer, pivoter dans l’autre sens.','F1 : ↑ → ↑ ← F1']},
  {n:'La spirale',h:'Avance, et tourne quand la case est rouge.',
   m:['wwwwwwwwr','........w','rwwwwwr.w','w.....w.w','w.rwW.w.w','w.w...w.w','w.rwwwr.w','w.......w','rwwwwwwwr'],s:[0,0,1],f:[3],
-  i:['Tous les virages sont sur des cases rouges, et ils tournent tous dans le même sens.','Une instruction marquée rouge ne s’exécute que sur le rouge : partout ailleurs, elle est ignorée.','● : ↑ ↷(rouge) ●']},
+  i:['Tous les virages sont sur des cases rouges, et ils tournent tous dans le même sens.','Une instruction marquée rouge ne s’exécute que sur le rouge : partout ailleurs, elle est ignorée.','F1 : ↑ → si rouge F1']},
  {n:'Deux couleurs',h:'Le rouge et le bleu ne demandent pas la même réaction.',
   m:['.........W.','.........w.','.........w.','........rb.','........w..','........w..','........rwb','....rwr...w','....w.w...w','....w.w...w','wwwwb.w..rb','......w..w.','......bwwb.'],s:[0,10,1],f:[4],
-  i:['Regarde dans quel sens le chemin tourne sur chaque couleur.','Rouge : à droite. Bleu : à gauche. Les deux conditions peuvent cohabiter dans la même boucle.','● : ↑ ↷(rouge) ↶(bleu) ●']},
+  i:['Regarde dans quel sens le chemin tourne sur chaque couleur.','Rouge : à droite. Bleu : à gauche. Les deux conditions peuvent cohabiter dans la même boucle.','F1 : ↑ → si rouge ← si bleu F1']},
  {n:'Le détour',h:'Sur le rouge, il faut faire plusieurs choses d’affilée.',
   m:['...............wwW','...........wwwwr..','........wwwr......','...wwwwwr.........','wwwr..............'],s:[0,4,1],f:[3,3],
-  i:['Sur chaque case rouge, le robot doit monter d’un couloir : pivoter, avancer, pivoter.','Range ces 3 actions dans ▲, puis appelle ▲ seulement sur le rouge.','● : ↑ ▲(rouge) ●   ▲ : ↶ ↑ ↷']},
+  i:['Sur chaque case rouge, le robot doit monter d’un couloir : pivoter, avancer, pivoter.','Range ces 3 actions dans F2, puis appelle F2 seulement sur le rouge.','F1 : ↑ F2 si rouge F1   F2 : ← ↑ →']},
  {n:'Demi-tour',h:'Une couleur peut déclencher toute une fonction.',
   m:['wwwwwwwwr.','........w.','...bwwwww.','...w......','...wwwwr..','.......w..','.bwwwwww..','.w........','.wwwwwW...'],s:[0,0,1],f:[4,4,4],
-  i:['Au bout de chaque ligne, il faut un demi-tour complet : pivoter, avancer, avancer, pivoter.','Un demi-tour vers la droite dans ▲ (sur le rouge), un vers la gauche dans ■ (sur le bleu).','● : ↑ ▲(rouge) ■(bleu) ●   ▲ : ↷ ↑ ↑ ↷   ■ : ↶ ↑ ↑ ↶']},
+  i:['Au bout de chaque ligne, il faut un demi-tour complet : pivoter, avancer, avancer, pivoter.','Un demi-tour vers la droite dans F2 (sur le rouge), un vers la gauche dans F3 (sur le bleu).','F1 : ↑ F2 si rouge F3 si bleu F1   F2 : → ↑ ↑ →   F3 : ← ↑ ↑ ←']},
  {n:'Le peigne',h:'Une boucle principale, et pour chaque dent une autre boucle.',
-  m:['.....R.......','.....g.....R.','..R..g.....g.','..g..g...R.g.','..g..g...g.g.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5],
-  i:['● longe le couloir et, sur le bleu, appelle ▲ qui s’occupe d’une dent.','▲ pivote vers la dent, appelle ■ puis pivote pour reprendre le couloir. ■ monte et redescend : elle continue sur le vert et le rouge, fait demi-tour sur le rouge, et s’arrête toute seule sur le bleu.','● : ↑ ▲(bleu) ●   ▲ : ↶ ■ ↶   ■ : ↑ ↷(rouge) ↷(rouge) ■(vert) ■(rouge)']},
+  m:['.....R.......','.....w.....R.','..R..w.....w.','..w..w...R.w.','..w..w...w.w.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5],
+  i:['F1 longe le couloir et, sur le bleu, appelle F2 qui s’occupe d’une dent.','F2 pivote vers la dent, appelle F3 puis pivote pour reprendre le couloir. F3 monte et redescend : elle continue « si blanc » ou « si rouge », fait demi-tour sur le rouge, et s’arrête toute seule sur le bleu.','F1 : ↑ F2 si bleu F1   F2 : ← F3 ←   F3 : ↑ → si rouge → si rouge F3 si blanc F3 si rouge']},
  {n:'Aller-retour',h:'Rien ne marque la case de départ. Pour y revenir, il faut compter les pas… sans compteur.',
-  m:['....W......','....w......','....w......','....w......','bbbbbbbbbbR'],s:[4,4,1],f:[3,5,2],
-  i:['Regarde la liste sous le plateau : une instruction placée après un appel attend son tour.','▲ : avancer, s’appeler elle-même (sur le bleu), puis avancer encore. Chaque pas à l’aller laisse un pas en attente pour le retour. Sur le rouge, fais demi-tour.','● : ▲ ↷ ■   ▲ : ↑ ↷(rouge) ↷(rouge) ▲(bleu) ↑   ■ : ↑ ■']},
+  m:['....W......','....w......','....w......','....w......','wwwwwwwwwwR'],s:[4,4,1],f:[3,5,2],
+  i:['Regarde la liste sous le plateau : une instruction placée après un appel attend son tour.','F2 : avancer, s’appeler elle-même (si blanc), puis avancer encore. Chaque pas à l’aller laisse un pas en attente pour le retour. Sur le rouge, fais demi-tour.','F1 : F2 → F3   F2 : ↑ → si rouge → si rouge F2 si blanc ↑   F3 : ↑ F3']},
  {n:'La pile',h:'Les dents sont bleues comme leur base : pour redescendre au bon endroit, il faut se souvenir.',
   m:['.....R.......','.....b.....R.','..R..b.....b.','..b..b...R.b.','..b..b...b.b.','wwbwwbwwwbwbw'],s:[0,5,1],f:[3,3,5],
-  i:['Même structure que « Le peigne », mais ■ doit revenir exactement au pied de la dent.','Reprends l’astuce de « Aller-retour » : ■ avance, s’appelle (sur le bleu), puis avance encore au retour.','● : ↑ ▲(bleu) ●   ▲ : ↶ ■ ↶   ■ : ↑ ↷(rouge) ↷(rouge) ■(bleu) ↑']},
+  i:['Même structure que « Le peigne », mais F3 doit revenir exactement au pied de la dent.','Reprends l’astuce de « Aller-retour » : F3 avance, s’appelle (si bleu), puis avance encore au retour.','F1 : ↑ F2 si bleu F1   F2 : ← F3 ←   F3 : ↑ → si rouge → si rouge F3 si bleu ↑']},
  {n:'Le double',h:'Va chercher le point à droite, puis repars à gauche deux fois plus loin.',
-  m:['......W..........','......w..........','......w..........','......w..........','bbbbbbbbbbbbbbbbR'],s:[11,4,1],f:[3,6,2],
-  i:['C’est « Aller-retour », mais le retour doit être deux fois plus long que l’aller.','Chaque appel en attente peut rendre plus d’un pas au retour.','● : ▲ ↷ ■   ▲ : ↑ ↷(rouge) ↷(rouge) ▲(bleu) ↑ ↑   ■ : ↑ ■']},
+  m:['......W..........','......w..........','......w..........','......w..........','wwwwwwwwwwwwwwwwR'],s:[11,4,1],f:[3,6,2],
+  i:['C’est « Aller-retour », mais le retour doit être deux fois plus long que l’aller.','Chaque appel en attente peut rendre plus d’un pas au retour.','F1 : F2 → F3   F2 : ↑ → si rouge → si rouge F2 si blanc ↑ ↑   F3 : ↑ F3']},
  {n:'L’arbre',h:'Chaque case bleue est un embranchement, chaque case rouge une feuille. Explore tout.',
   m:['R.RwbwR','w...w..','bwbwb..','w.w.w..','R.w.R..'],s:[2,4,0],f:[1,7,4],
-  i:['Explorer une branche = avancer de 2, traiter la case, revenir de 2. Sur une feuille rouge, traiter = faire demi-tour.','Sur un embranchement bleu : pivoter à gauche, explorer une branche, explorer l’autre (on est déjà face à elle au retour), pivoter à gauche. ▲ explore, ■ gère l’embranchement, et elles s’appellent l’une l’autre.','● : ▲   ▲ : ↑ ↑ ■(bleu) ↷(rouge) ↷(rouge) ↑ ↑   ■ : ↶ ▲ ▲ ↶']}
+  i:['Explorer une branche = avancer de 2, traiter la case, revenir de 2. Sur une feuille rouge, traiter = faire demi-tour.','Sur un embranchement bleu : pivoter à gauche, explorer une branche, explorer l’autre (on est déjà face à elle au retour), pivoter à gauche. F2 explore, F3 gère l’embranchement, et elles s’appellent l’une l’autre.','F1 : F2   F2 : ↑ ↑ F3 si bleu → si rouge → si rouge ↑ ↑   F3 : ← F2 F2 ←']}
 ];
 const D=[[0,-1],[1,0],[0,1],[-1,0]],C=56,MAX=1500,KEY='robot-logique.v4';
 const SV=b=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
 const IC={
  F:SV('<path d="M12 19V5M6 11l6-6 6 6"/>'),
- L:SV('<path d="M17 20v-7a5 5 0 0 0-5-5H5M9 4 5 8l4 4"/>'),
- R:SV('<path d="M7 20v-7a5 5 0 0 1 5-5h7M15 4l4 4-4 4"/>'),
- 1:SV('<circle class="fill" cx="12" cy="12" r="7"/>'),
- 2:SV('<path class="fill" d="M12 4.5 20 19H4z"/>'),
- 3:SV('<rect class="fill" x="5.5" y="5.5" width="13" height="13"/>'),
+ L:SV('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+ R:SV('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+ 1:'<span class="k">F1</span>',2:'<span class="k">F2</span>',3:'<span class="k">F3</span>',
  play:SV('<path class="fill" d="M7 4.5v15L19.5 12z"/>'),
  pause:SV('<rect class="fill" x="6" y="5" width="4" height="14"/><rect class="fill" x="14" y="5" width="4" height="14"/>'),
  step:SV('<path class="fill" d="M5 5v14l10-7z"/><rect class="fill" x="16" y="5" width="3" height="14"/>'),
  reset:SV('<path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/>'),
  clear:SV('<path d="M6 6l12 12M18 6 6 18"/>')
 };
-const NM={F:'avancer',L:'pivoter à gauche',R:'pivoter à droite','1':'fonction rond','2':'fonction triangle','3':'fonction carré'},CN={r:'rouge',b:'bleu',g:'vert'};
+const NM={F:'avancer',L:'pivoter à gauche',R:'pivoter à droite','1':'F1','2':'F2','3':'F3'},CN={w:'blanc',r:'rouge',b:'bleu',g:'vert'};
 const $=i=>document.getElementById(i);
 let tips=0,S={lvl:0,progs:{},done:[]},sel={f:0,i:0},G=null,ex=null,timer=null,rot=0;
 
 function geo(l){
  const t=new Map(),stars=[];
  l.m.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='.')return;const c=ch.toLowerCase();t.set(x+','+y,c);if(ch!==c)stars.push(x+','+y)}));
- const cols=['r','b','g'].filter(c=>[...t.values()].includes(c));
+ let cols=['r','b','g'].filter(c=>[...t.values()].includes(c));if(cols.length)cols=['w',...cols];
  return {t,stars,cols,w:l.m[0].length,h:l.m.length,sx:l.s[0],sy:l.s[1],sd:l.s[2]};
 }
 function prog(){
@@ -222,7 +225,7 @@ function drawPal(){
 function drawCond(){
  if(!G.cols.length){$('cond').innerHTML='';return}
  const cur=prog()[sel.f]?.[sel.i]?.c||null;
- $('cond').innerHTML=[null,...G.cols].map(c=>`<button class="p c${c?' '+c:''}${cur===c?' on':''}" draggable="true" data-c="${c||''}" title="${c?'seulement sur le '+CN[c]:'toujours'}" aria-label="${c?'seulement sur le '+CN[c]:'toujours'}">${c?'<i></i>':'—'}</button>`).join('');
+ $('cond').innerHTML=[null,...G.cols].map(c=>`<button class="p c${c?' '+c:''}${cur===c?' on':''}" draggable="true" data-c="${c||''}" title="${c?'si '+CN[c]:'toujours'}" aria-label="${c?'si '+CN[c]:'toujours'}"><i></i>${c?'si '+CN[c]:'toujours'}</button>`).join('');
 }
 function drawLvls(){
  $('lvls').innerHTML=LV.map((l,i)=>`<button class="${i===S.lvl?'on ':''}${S.done.includes(i)?'done':''}" data-l="${i}" aria-label="Niveau ${i} : ${l.n}" title="${l.n}">${i}</button>`).join('');
@@ -343,7 +346,7 @@ document.addEventListener('keydown',e=>{
  const m={ArrowUp:'F',ArrowLeft:'L',ArrowRight:'R'}[e.key],k=e.key.toLowerCase();
  if(m){e.preventDefault();put(m)}
  else if(/^[1-3]$/.test(e.key)&&+e.key<=LV[S.lvl].f.length)put(e.key);
- else if(k==='r'||k==='b'||k==='g')cond(k);
+ else if(k==='r'||k==='b'||k==='g'||k==='w')cond(k);
  else if(k==='n')cond(null);
  else if(e.key==='Backspace'||e.key==='Delete'){e.preventDefault();erase()}
  else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();run()}
