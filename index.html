@@ -21,8 +21,6 @@ h1{font-size:20px;font-weight:600;margin:0}
 .game{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.game{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}}
 .top h2{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;margin:0}
-.tag{display:inline-block;margin-top:8px;font-size:14px;color:var(--mute)}
-#hint{margin:6px 0 0;color:var(--mute);max-width:60ch}
 #board{display:block;width:100%;height:auto;max-height:62vh;margin-top:20px}
 .t{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
 .t.r{fill:var(--red);stroke:var(--red)}
@@ -34,7 +32,6 @@ h1{font-size:20px;font-weight:600;margin:0}
 #bot path{fill:var(--ink);stroke:var(--bg);stroke-width:2;stroke-linejoin:round}
 #botf{transition:opacity .4s .2s}
 #botf.fall{opacity:.15}
-h3{font-size:14px;font-weight:600;margin:0 0 10px;color:var(--mute)}
 .fn{display:flex;gap:10px;align-items:center;margin-bottom:8px}
 .fl{width:26px;flex:none;font-weight:600}
 .slots{display:flex;flex-wrap:wrap;gap:6px}
@@ -52,8 +49,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .row+.row{margin-top:8px}
 .p{min-width:44px;height:44px;padding:0 10px;border:1.5px solid var(--ink);background:var(--bg);font-size:20px;font-weight:600}
 .p.k{font-size:15px}
-.p.c{font-size:14px;font-weight:500;display:flex;gap:6px;align-items:center}
-.p.c i{width:14px;height:14px;border:1.5px solid var(--ink);display:inline-block}
+.p.c{font-size:18px;font-weight:600;justify-content:center;display:flex;gap:6px;align-items:center}
+.p.c i{width:20px;height:20px;border:1.5px solid var(--ink);display:inline-block}
 .p.c.r i{background:var(--red);border-color:var(--red)}
 .p.c.b i{background:var(--blue);border-color:var(--blue)}
 .p.c.on{background:var(--ink);color:var(--bg)}
@@ -65,31 +62,21 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .sp input{accent-color:var(--ink);width:100px}
 #status{margin:0;min-height:1.5em;font-weight:600}
 #status.bad{color:var(--red)}
-.tape{margin-top:20px;border-top:1.5px solid var(--ink);padding-top:14px}
-.tape h3{margin-bottom:10px}
-#depth{font-weight:400}
-#tape{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:56px;margin-bottom:10px}
-.grp{display:flex;gap:3px;padding:20px 4px 4px;border:1.5px solid var(--line);position:relative}
-.grp:first-of-type{border-color:var(--ink)}
-.grp b{position:absolute;top:1px;left:5px;font-size:12px;font-weight:600;color:var(--mute)}
+.more{color:var(--mute);font-size:14px}
+#tape{display:flex;flex-wrap:wrap;gap:4px;align-items:center;min-height:42px;margin-top:20px;padding-top:12px;border-top:1.5px solid var(--ink)}
+.ttl{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .tp{width:30px;height:30px;display:grid;place-items:center;font-size:16px;font-weight:600;border:1.5px solid var(--ink);background:var(--bg)}
 .tp.k{font-size:12px}
 .tp.r{background:var(--red);border-color:var(--red);color:#fff}
 .tp.b{background:var(--blue);border-color:var(--blue);color:#fff}
 .tp.w{box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3.5px var(--ink)}
-.tp.now{outline:3px solid var(--ink);outline-offset:2px}
+.tp.now{outline:3px solid var(--ink);outline-offset:2px;margin-right:8px}
 .tp.now:not(.r):not(.b){background:var(--ink);color:var(--bg)}
-.more{color:var(--mute);font-size:14px;align-self:center}
-.cur{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--mute);padding-right:6px;border-right:1.5px solid var(--ink)}
 #next[hidden],#tip[hidden]{display:none}
 #tips{margin:12px 0 10px;padding-left:22px;max-width:62ch;display:grid;gap:6px}
 #tips:empty{display:none}
 #tips li.sol{font-weight:600}
-#tip{height:36px;margin-top:10px;font-size:14px}
-.note{font-size:14px;color:var(--mute);margin:0;max-width:62ch}
-.rules{border-top:1.5px solid var(--ink);padding-top:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-.rules p{margin:0;font-size:15px}
-.rules b{display:block}
+#tip{height:36px;font-size:14px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -99,18 +86,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 
 <div class="game">
 <section class="top" aria-label="Plateau">
-<h2 id="name"></h2>
-<span class="tag" id="tag"></span>
-<p id="hint"></p>
+<div class="ttl"><h2 id="name"></h2><button class="b" id="tip">Indice</button></div>
 <ol id="tips"></ol>
-<button class="b" id="tip">Indice</button>
 <svg id="board" role="img" aria-label="Plateau de jeu"></svg>
-<div class="tape"><h3>Pile d’exécution <span id="depth"></span></h3><div id="tape" aria-live="off"></div><p class="note">L’instruction encadrée à gauche est celle en cours. Chaque bloc est un appel de fonction : le plus à gauche s’exécute maintenant, les autres attendent leur tour.</p></div>
+<div id="tape" aria-label="Instructions à venir"></div>
 </section>
 
 <section aria-label="Programme" style="display:grid;gap:22px">
-<div><h3>Programme</h3><div id="funcs"></div></div>
-<div><h3>Instructions</h3><div class="row" id="pal"></div><div class="row" id="cond"></div></div>
+<div id="funcs"></div>
+<div><div class="row" id="pal"></div><div class="row" id="cond"></div></div>
 <div class="ctrl">
 <button class="b go" id="run">Lancer</button>
 <button class="b" id="step">Pas à pas</button>
@@ -119,16 +103,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 <label class="sp" for="speed">Vitesse <input type="range" id="speed" min="0" max="3" value="1"></label>
 </div>
 <div class="row"><p id="status" aria-live="polite"></p><button class="b go" id="next" hidden>Niveau suivant</button></div>
-<p class="note">Clique sur une case du programme, choisis une couleur si besoin, puis une instruction. Clavier : ↑ ← →, 1 2 3, W R B N pour la condition (blanc, rouge, bleu, aucune), Retour arrière pour effacer, Entrée pour lancer.</p>
 </section>
 </div>
 
-<section class="rules">
-<p><b>↑ ← →</b>Avancer d'une case, pivoter à gauche, pivoter à droite.</p>
-<p><b>F1 F2 F3</b>Le programme démarre dans F1. Appeler une fonction exécute ses instructions puis revient à la suite.</p>
-<p><b>Couleurs</b>Une instruction colorée ne s'exécute que si le robot est sur une case de cette couleur.</p>
-<p><b>But</b>Ramasser tous les points sans sortir du plateau.</p>
-</section>
 </main>
 
 <script>
@@ -172,7 +149,7 @@ const D=[[0,-1],[1,0],[0,1],[-1,0]],C=56,MAX=1500,KEY='robot-logique.v3';
 const GL={F:'↑',L:'←',R:'→'},NM={F:'avancer',L:'pivoter à gauche',R:'pivoter à droite','1':'F1','2':'F2','3':'F3'},CN={w:'blanc',r:'rouge',b:'bleu'};
 const $=i=>document.getElementById(i);
 let tips=0;
-function drawTips(){const l=LV[S.lvl];$('tips').innerHTML=l.i.slice(0,tips).map((t,j)=>`<li${j===l.i.length-1?' class="sol"':''}></li>`).join('');[...$('tips').children].forEach((li,j)=>li.textContent=(j===l.i.length-1?'Solution : ':'')+l.i[j]);$('tip').hidden=tips>=l.i.length;$('tip').textContent=tips===l.i.length-1?'Voir la solution':`Indice ${tips+1}/${l.i.length-1}`}
+function drawTips(){const l={i:[LV[S.lvl].h,...LV[S.lvl].i]};$('tips').innerHTML=l.i.slice(0,tips).map((t,j)=>`<li${j===l.i.length-1?' class="sol"':''}></li>`).join('');[...$('tips').children].forEach((li,j)=>li.textContent=(j===l.i.length-1?'Solution : ':'')+l.i[j]);$('tip').hidden=tips>=l.i.length;$('tip').textContent=tips===l.i.length-1?'Solution':'Indice'}
 let S={lvl:0,progs:{},done:[]},sel={f:0,i:0},G=null,ex=null,timer=null,rot=0;
 
 function geo(l){
@@ -222,7 +199,7 @@ function drawPal(){
 function drawCond(){
  if(!G.cols.length){$('cond').innerHTML='';return}
  const cur=prog()[sel.f]?.[sel.i]?.c||null;
- $('cond').innerHTML=[null,...G.cols].map(c=>`<button class="p c${c?' '+c:''}${cur===c?' on':''}" data-c="${c||''}"><i></i>${c?'si '+CN[c]:'toujours'}</button>`).join('');
+ $('cond').innerHTML=[null,...G.cols].map(c=>`<button class="p c${c?' '+c:''}${cur===c?' on':''}" data-c="${c||''}" title="${c?'si '+CN[c]:'toujours'}" aria-label="${c?'si '+CN[c]:'toujours'}">${c?'<i></i>':'—'}</button>`).join('');
 }
 function drawLvls(){
  $('lvls').innerHTML=LV.map((l,i)=>`<button class="${i===S.lvl?'on ':''}${S.done.includes(i)?'done':''}" data-l="${i}" aria-label="Niveau ${i+1} : ${l.n}" title="${l.n}">${i+1}</button>`).join('');
@@ -235,20 +212,12 @@ function hi(f,i){
 const glyph=v=>GL[v.o]||'F'+v.o;
 const cell=(v,now)=>`<span class="tp${v.c?' '+v.c:''}${/\d/.test(v.o)?' k':''}${now?' now':''}" title="${NM[v.o]}${v.c?' si '+CN[v.c]:''}">${glyph(v)}</span>`;
 function drawTape(){
- const p=prog(),st=ex?ex.st:[{f:0,i:0}],cap=48;
- let h='',n=0,tot=0,frames=0;
- if(ex&&ex.last)h+=`<span class="cur">en cours${cell(ex.last,true)}</span>`;
- for(let k=st.length-1;k>=0;k--){
-  const t=st[k];if(!p[t.f])continue;
-  const it=p[t.f].slice(t.i).filter(v=>v.o);
-  if(!it.length)continue;frames++;
-  let g='';for(const v of it){tot++;if(n<cap){g+=cell(v);n++}}
-  if(g)h+=`<span class="grp"><b>F${t.f+1}</b>${g}</span>`;
- }
- if(tot>n)h+=`<span class="more">+${tot-n} instructions</span>`;
- if(!tot&&!(ex&&ex.last))h='<span class="more">Le programme est vide.</span>';
+ const p=prog(),st=ex?ex.st:[{f:0,i:0}],cap=40;
+ let h=ex&&ex.last&&!ex.over?cell(ex.last,true):'',n=0,tot=0;
+ for(let k=st.length-1;k>=0;k--){const t=st[k];if(!p[t.f])continue;
+  for(const v of p[t.f].slice(t.i))if(v.o){tot++;if(n<cap){h+=cell(v);n++}}}
+ if(tot>n)h+=`<span class="more">+${tot-n}</span>`;
  $('tape').innerHTML=h;
- $('depth').textContent=ex&&!ex.over?`· ${frames} appel${frames>1?'s':''} en attente, ${tot} instruction${tot>1?'s':''}`:'';
 }
 function stopT(){clearTimeout(timer);timer=null;$('run').textContent='Lancer'}
 function reset(){
@@ -312,7 +281,7 @@ function cond(c){if(c&&!G.cols.includes(c))return;cur().c=c;edited()}
 function erase(){const s=cur();s.o=null;s.c=null;edited()}
 function load(i){
  stopT();S.lvl=i;sel={f:0,i:0};const l=LV[i];
- $('name').textContent=`${i+1}. ${l.n}`;$('tag').textContent=l.k;$('hint').textContent=l.h;tips=0;drawTips();
+ $('name').textContent=`${i+1}. ${l.n}`;tips=0;drawTips();
  drawBoard();drawPal();drawFuncs();drawLvls();reset();save();
 }
 
