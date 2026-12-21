@@ -23,11 +23,10 @@ h1{font-size:20px;font-weight:600;margin:0}
 h2{font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:600;margin:0}
 .ttl{display:flex;gap:12px;align-items:center;justify-content:space-between}
 #board{display:block;width:100%;height:auto;max-height:62vh;margin-top:20px}
-.t{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;transition:stroke-width .15s}
+.t{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
 .t.r{fill:var(--red);stroke:var(--red)}
 .t.b{fill:var(--blue);stroke:var(--blue)}
 .t.g{fill:var(--green);stroke:var(--green)}
-.t.fl{stroke:var(--ink);stroke-width:6}
 .s{fill:var(--ink);pointer-events:none}
 .s.on{fill:#fff}
 .s.got{opacity:0}
@@ -235,7 +234,6 @@ function hi(f,i){
  document.querySelectorAll('.slot.hi').forEach(e=>e.classList.remove('hi'));
  if(f!=null)document.querySelector(`.slot[data-f="${f}"][data-i="${i}"]`)?.classList.add('hi');
 }
-function flash(x,y){const r=$(`t${x}_${y}`);if(!r)return;r.classList.add('fl');setTimeout(()=>r.classList.remove('fl'),Math.max(spd(),160))}
 const cell=(v,now)=>`<span class="tp${v.c?' '+v.c:''}${now?' now':''}" title="${lab(v)}">${IC[v.o]}</span>`;
 function drawTape(){
  const p=prog(),st=ex?ex.st:[{f:0,i:0}],cap=40;
@@ -272,7 +270,6 @@ function tick(){
   if(!v.o)continue;
   if(v.c&&G.t.get(ex.x+','+ex.y)!==v.c)continue;
   hi(t.f,t.i-1);ex.last=v;
-  if(v.c)flash(ex.x,ex.y);
   if(++ex.n>MAX)return end(false,'Trop d’étapes : le robot tourne en rond.');
   if(v.o==='F'){
    ex.x+=D[ex.d][0];ex.y+=D[ex.d][1];place(ex.x,ex.y);
