@@ -2,7 +2,7 @@
 
 Un jeu de logique minimaliste en une seule page HTML : on programme un robot avec des flèches
 (avancer, pivoter à gauche, pivoter à droite), des fonctions F1 à F3 et des conditions de couleur
-pour ramasser tous les points du plateau.
+pour atteindre tous les drapeaux du plateau.
 
 **Jouer : https://gcourri.github.io/robot-logique/** (ou ouvrir `index.html` dans un navigateur)
 
@@ -11,8 +11,8 @@ pour ramasser tous les points du plateau.
 0. Premier pas
 1. Boucle infinie — une fonction qui s'appelle elle-même
 2. Répéter un motif
-3. Tant que — tourner sur le rouge
-4. Plusieurs conditions — rouge et bleu
+3. Tant que — tourner sur le vert
+4. Plusieurs conditions — vert et bleu
 5. Appel conditionnel — appeler une fonction seulement sur une couleur
 6. Si … alors — demi-tours gérés par des fonctions
 7. Boucles imbriquées
@@ -25,6 +25,6 @@ pour ramasser tous les points du plateau.
 
 - ↑ avance, ← → pivotent sur place.
 - F1 F2 F3 sont trois fonctions ; le programme démarre dans F1.
-- Une instruction colorée ne s'exécute que si le robot est sur une case de cette couleur (blanc, rouge, bleu).
+- Une instruction colorée ne s'exécute que si le robot est sur une case de cette couleur (blanc, vert, bleu).
 - Glisser-déposer ou clic : choisis une case du programme, puis une instruction ou une condition.
-- La liste sous le plateau montre en direct les instructions en attente.
+- La liste sous le bouton ▶ montre en direct les instructions en attente.
