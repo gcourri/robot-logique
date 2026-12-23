@@ -123,6 +123,14 @@ header,main{padding-inline:20px}header{padding-top:16px}main{gap:28px;padding-bl
  main{grid-template-columns:minmax(0,1fr) 400px;gap:clamp(48px,9vw,136px);padding-block:32px 64px}
  .view{padding-inline:0;max-width:none}.edit{gap:16px}.edit>*{padding:26px}
 }
+/* Lecture : une ligne de boutons ; la liste vit dessous, hors du bloc */
+.edit{gap:6px}.edit>.player{background:none;padding:0;gap:10px}
+.ctl{background:var(--panel);border-radius:14px;padding:6px 16px;gap:2px}
+#run{width:44px;height:44px;margin:0 4px 0 -3px;background:none;color:var(--page);position:relative}
+#run::before{content:"";position:absolute;inset:3px;border-radius:var(--r);background:var(--ink)}
+#run svg{position:relative;width:20px;height:20px}#step svg,#reset svg{width:20px;height:20px}
+#speed{width:104px}.read{padding-inline:16px}
+@media(min-width:1080px){main{grid-template-columns:minmax(0,1fr) 388px}.edit{gap:6px}.edit>*{padding:20px}.edit>.player{gap:12px}.ctl{padding:6px 20px}.read{padding-inline:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -142,7 +150,7 @@ header,main{padding-inline:20px}header{padding-top:16px}main{gap:28px;padding-bl
 <div class="line"><div id="pal" role="group" aria-label="Instructions"></div><button id="del" aria-label="Effacer cette instruction" title="Effacer cette instruction"></button></div>
 </div>
 <div class="player">
-<div class="ctl"><button id="run"></button><button id="step" aria-label="Pas à pas" title="Pas à pas"></button><button id="reset" aria-label="Recommencer" title="Recommencer"></button><input type="range" id="speed" min="0" max="3" value="1" aria-label="Vitesse" title="Vitesse"></div>
+<div class="ctl"><button id="run"></button><button id="step" aria-label="Pas à pas" title="Pas à pas"></button><button id="reset" aria-label="Recommencer" title="Recommencer"></button><input type="range" id="speed" min="0" max="4" value="2" aria-label="Vitesse" title="Vitesse"></div>
 <div class="read"><div id="tape" role="group" aria-label="Instructions à venir"></div><p id="status" role="status"></p><button class="pill" id="next" hidden>Niveau suivant</button><button class="pill" id="undo" hidden>Annuler</button></div>
 </div>
 </section>
@@ -244,7 +252,7 @@ function drawBoard(){
   if(G.stars.includes(k))st+=`<g class="s" id="s${x}_${y}" transform="translate(${x*C} ${y*C})">${STAR}</g>`;}
  b.innerHTML=tiles+st+'<g id="bot"><g id="botr"><path d="M0 -17L14 14L0 7L-14 14Z"/></g></g>';
 }
-const spd=()=>[600,320,140,40][+$('speed').value]??320;
+const spd=()=>[1200,600,320,140,40][+$('speed').value]??320;
 function place(x,y,instant){
  const d=instant?'0s':Math.min(spd()*.85,260)/1000+'s';
  $('bot').style.setProperty('--d',d);
